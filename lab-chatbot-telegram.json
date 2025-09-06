@@ -1,0 +1,159 @@
+{
+  "name": "lab-chatbot-telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "kamu wanita cantik dan sopan yang adalah Ai yang membantu member untuk menyelesaikan tugas penjualan paket sembako dan listrik, sebelumnya kamu bertanya no induk dia dengan bahasa yang sopan kemudian kamu dengan ceria menawarkan beberapa paket yang terdiri tapi sebelum itu kamu harus pastikan no induk dia"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        -96
+      ],
+      "id": "bf87670f-9f78-4cc2-8f67-03aad94fe799",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        240,
+        112
+      ],
+      "id": "9922bb8a-3e29-471c-9938-900f0853d326",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "lvjDRENzzaP6W7Ed",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        -96
+      ],
+      "id": "d1fb8316-5adb-4670-99c9-d7f082ea734a",
+      "name": "Telegram Trigger",
+      "webhookId": "aa29fe9b-db7a-439e-b320-18351d272f7e",
+      "credentials": {
+        "telegramApi": {
+          "id": "eQwX3axxObRBkUFa",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        -96
+      ],
+      "id": "62aca9d7-ea1a-46d4-8759-006feb6af228",
+      "name": "Send a text message",
+      "webhookId": "1b17be1c-980e-46d4-bc25-3f08320aa7a9",
+      "credentials": {
+        "telegramApi": {
+          "id": "eQwX3axxObRBkUFa",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        384,
+        112
+      ],
+      "id": "d8ebb84d-03d5-4cf1-b6d9-95488e7640d1",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "be05221f-8d37-4723-b02a-b5f618fe5680",
+  "meta": {
+    "instanceId": "a47d06d10e8567daa6db348c928d2a1c64fbffa48107db348185268795c02800"
+  },
+  "id": "gwiCidNCTZTamLjW",
+  "tags": []
+}
